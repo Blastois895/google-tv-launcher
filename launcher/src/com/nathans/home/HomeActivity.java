@@ -52,6 +52,7 @@ public final class HomeActivity extends Activity {
     /** A Sky name, or absent to follow the local weather. */
     private static final String KEY_SKY = "sky";
     private static final long REFRESH_MS = 20 * 60 * 1000;
+    private static final long FIRST_RETRY_MS = 10 * 1000;
 
     private final ExecutorService loader = Executors.newSingleThreadExecutor();
     private final List<TileView> tiles = new ArrayList<>();
@@ -82,6 +83,8 @@ public final class HomeActivity extends Activity {
     private View beforeMenu;
 
     private long refreshedAt;
+    private long retryMs = FIRST_RETRY_MS;
+    private boolean started;
 
     private int selected;
     private boolean moving;
@@ -120,6 +123,7 @@ public final class HomeActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        started = true;
         ambient.start();
         long stale = SystemClock.elapsedRealtime() - refreshedAt;
         handler.postDelayed(refreshLoop,
@@ -128,6 +132,7 @@ public final class HomeActivity extends Activity {
 
     @Override
     protected void onStop() {
+        started = false;
         ambient.stop();
         handler.removeCallbacks(refreshLoop);
         super.onStop();
@@ -552,26 +557,40 @@ public final class HomeActivity extends Activity {
         network.execute(() -> {
             Weather result = null;
             String problem = null;
+            boolean offline = false;
             try {
                 result = Weather.load(zip);
                 if (result == null) problem = "Couldn't find ZIP code " + zip;
             } catch (Exception e) {
                 problem = "Couldn't reach the weather service";
+                offline = true;
             }
             Weather loaded = result;
             String message = problem;
+            boolean retry = offline && !typed;
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
                 if (loaded != null) {
                     weather = loaded;
+                    retryMs = FIRST_RETRY_MS;
                     if (typed) widgetPrefs().edit().putString(KEY_ZIP, zip).apply();
                     showWeather(loaded);
                     applySky();
                 } else if (typed) {
                     toast(message);
+                } else if (retry) {
+                    retrySoon();
                 }
             });
         });
+    }
+
+    /** Wi-Fi is often not up yet just after a restart, so don't wait for the next refresh. */
+    private void retrySoon() {
+        refreshedAt = 0;
+        handler.removeCallbacks(refreshLoop);
+        if (started) handler.postDelayed(refreshLoop, retryMs);
+        retryMs = Math.min(retryMs * 2, REFRESH_MS);
     }
 
     private void showWeather(Weather w) {

@@ -36,6 +36,8 @@ To undo, run `adb shell settings delete secure enabled_accessibility_services` a
 - Real remote on an onn 4K Streaming Box: Home and the weather voice answer both work.
 - Restart (4K Streaming Device): the service starts by itself. Google's home screen opened
   first and was replaced by this launcher 1.7 seconds later.
+- After a restart the first weather request can fail because Wi-Fi is not up yet. Version
+  1.12 retries after 10 seconds, then less often, instead of waiting 20 minutes.
 
 ## Why Google TV Home stays on
 
