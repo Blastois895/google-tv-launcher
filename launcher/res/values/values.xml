@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Home</string>
+    <style name="Theme.Home" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/base</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+    </style>
+    <color name="base">#FF0B0D14</color>
+</resources>
