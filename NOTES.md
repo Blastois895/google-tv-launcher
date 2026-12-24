@@ -33,7 +33,7 @@ To undo, run `adb shell settings delete secure enabled_accessibility_services` a
   flash of Google's screen, and the weather voice answer appeared.
 - `adb shell input keyevent 3` skips the key filter, so it only tests the fallback. Google's
   screen opens first and is replaced 0.1 to 0.6 seconds later.
-- Turned on for a second TV, an onn 4K Streaming Box. Home has not been pressed there yet.
+- Real remote on an onn 4K Streaming Box: Home and the weather voice answer both work.
 
 ## Why Google TV Home stays on
 
