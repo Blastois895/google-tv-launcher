@@ -34,6 +34,8 @@ To undo, run `adb shell settings delete secure enabled_accessibility_services` a
 - `adb shell input keyevent 3` skips the key filter, so it only tests the fallback. Google's
   screen opens first and is replaced 0.1 to 0.6 seconds later.
 - Real remote on an onn 4K Streaming Box: Home and the weather voice answer both work.
+- Restart (4K Streaming Device): the service starts by itself. Google's home screen opened
+  first and was replaced by this launcher 1.7 seconds later.
 
 ## Why Google TV Home stays on
 
@@ -55,4 +57,4 @@ itself. The cause is unknown. It did not happen on the second TV.
 
 ## Not tested
 
-Hide, Uninstall, and how the TV starts up after a restart.
+Hide and Uninstall.
